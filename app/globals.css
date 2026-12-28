@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --color-olive-950: #1e1f0d;
+  --color-olive-900: #3c3c18;
+  --color-olive-700: #485400;
+  --color-olive-500: #848448;
+  --color-cream-100: #fcfcd8;
+  --color-cream-200: #fcf0cc;
+  --color-turmeric: #b49018;
+  --color-chilli: #a3341c;
+  --font-display: var(--font-gloock), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-ml: var(--font-manjari), "Nirmala UI", sans-serif;
+  --text-hero: clamp(2.75rem, 7vw, 7rem);
+  --text-hero--line-height: 0.98;
+  --ease-weighted: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+}
+
+:root { --header-h: 4.5rem; --bar-h: 0px; }
+@media (width < 64rem) { :root { --header-h: 4rem; --bar-h: calc(3.75rem + env(safe-area-inset-bottom)); } }
+
+@layer base {
+  html { scroll-padding-top: calc(var(--header-h) + 1rem); -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-cream-100); color: var(--color-olive-950); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; padding-bottom: var(--bar-h); }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-wrap: balance; }
+  :lang(ml) { font-family: var(--font-ml); line-height: 1.5; letter-spacing: 0; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+  ::selection { background: var(--color-turmeric); color: var(--color-olive-950); }
+}
+
+@utility wrap { width: 100%; max-width: 100rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.625rem 1.5rem;
+  border: 1px solid currentColor; border-radius: 3px; font-weight: 600; line-height: 1.2;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+@utility link-line {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.6s var(--ease-weighted);
+  &:hover, &[aria-current="page"] { background-size: 100% 1px; }
+}
+
+/* Engraved landscape: lines draw as the drawing enters the screen. Without support it is simply shown complete. */
+.engrave path[pathLength] { stroke-dasharray: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .engrave[data-draw="scroll"] { view-timeline: --engrave block; }
+    .engrave[data-draw="scroll"] path[pathLength] { animation: draw linear both; animation-timeline: --engrave; animation-range: entry 0% entry 95%; }
+  }
+  .engrave[data-draw="load"] path[pathLength] { animation: draw 2.4s var(--ease-weighted) both; animation-delay: calc(var(--i, 0) * 22ms); }
+}
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+dialog.menu { max-width: none; max-height: none; width: 100%; height: 100dvh; margin: 0; }
+html:has(dialog[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Scroll film: `html.film` is set before paint unless reduced motion or data-saver is on. */
+.film-only { display: none; }
+.hero-film { min-height: calc(100svh - var(--bar-h)); }
+.hero-stage { position: relative; min-height: inherit; }
+.film .film-only { display: block; }
+.film .hero-film { height: 450vh; }
+.film .hero-stage { position: sticky; top: 0; height: calc(100svh - var(--bar-h)); min-height: 30rem; overflow: hidden; }
+.film .beat { position: absolute; inset: 0; }
+.film .beat-later { opacity: 0; visibility: hidden; }
+.hero-shade { background: linear-gradient(90deg, rgb(30 31 13 / 0.88), rgb(30 31 13 / 0.66) 42%, rgb(30 31 13 / 0.1) 80%), linear-gradient(180deg, rgb(30 31 13 / 0.75), transparent 22%); }
+@media (width < 48rem) {
+  .film .hero-film { height: 300vh; }
+  .hero-shade { background: linear-gradient(0deg, rgb(30 31 13 / 0.92), rgb(30 31 13 / 0.68) 55%, rgb(30 31 13 / 0.35) 80%, rgb(30 31 13 / 0.75)); }
+}
+
+/* Choose, mill, pack: sideways on scroll; a plain list otherwise. */
+.film .process { height: 320vh; }
+.film .process-stage { position: sticky; top: 0; height: calc(100svh - var(--bar-h)); min-height: 34rem; overflow: hidden; }
+.film .process-track { display: flex; width: 300%; height: 100%; will-change: transform; }
+.film .process-track > * { width: 33.3334%; }
+.film .engrave[data-draw="scrub"] path[pathLength] { stroke-dashoffset: calc(1 - var(--p, 0)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}
+@keyframes rise { from { transform: translateY(3rem); } to { transform: none; } }
+
+dialog.drawer { max-width: none; max-height: none; width: min(30rem, 100%); height: 100dvh; margin: 0 0 0 auto; }
+dialog.drawer[open] { animation: slide 0.6s var(--ease-weighted); }
+dialog::backdrop { background: rgb(30 31 13 / 0.6); }
+@keyframes slide { from { transform: translateX(100%); } }
+
+@layer components {
+  .field { width: 100%; min-height: 3rem; border: 1px solid #6b6b38; border-radius: 3px; background: #fffff0; padding: 0.625rem 0.875rem; color: var(--color-olive-950); }
+  .field[aria-invalid="true"] { border-color: var(--color-chilli); box-shadow: 0 0 0 1px var(--color-chilli); }
+  .page { padding-top: calc(var(--header-h) + clamp(2rem, 6vw, 5rem)); padding-bottom: clamp(4rem, 9vw, 9rem); }
+  .btn-dark { background: var(--color-olive-700); border-color: var(--color-olive-700); color: var(--color-cream-100); }
+  .btn-dark:hover { background: var(--color-olive-950); border-color: var(--color-olive-950); }
+  .prose h2 { font-size: 1.75rem; margin: 2.5rem 0 0.75rem; }
+  .prose p, .prose li { max-width: 65ch; margin-bottom: 0.75rem; }
+}
+.film .hero-static-pouches { display: none; }
